@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Баткен — Бишкек | Попутки и Аманат</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --yellow: #FFCC00;
+      --yellow-dark: #F2C000;
+      --black: #21201F;
+      --bg: #F5F5F7;
+      --white: #FFFFFF;
+      --green: #2ECC71;
+      --text-muted: #7C7C80;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; padding: 0; background-color: var(--bg); color: var(--black); padding-bottom: 80px; }
+    .header { background: var(--white); padding: 16px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+    .route-box { display: flex; align-items: center; justify-content: space-between; background: var(--bg); padding: 12px 16px; border-radius: 14px; font-weight: 700; font-size: 18px; }
+    .swap-btn { background: var(--white); border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 18px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .container { padding: 16px; }
+    .card { background: var(--white); border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .card-title { font-weight: 700; font-size: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .car-cabin { background: #EAEAEF; border-radius: 24px; padding: 16px; max-width: 260px; margin: 0 auto; border: 2px solid #D5D5DC; }
+    .seat-row { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .seat { flex: 1; height: 52px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s; border: 2px solid transparent; }
+    .seat.driver { background: #C7C7CC; color: #555; cursor: not-allowed; }
+    .seat.free { background: #D4F5E2; color: #166534; border-color: #86EFAC; }
+    .seat.selected { background: var(--yellow); color: var(--black); border-color: var(--black); transform: scale(1.03); }
+    .legend { display: flex; justify-content: center; gap: 14px; font-size: 12px; margin-top: 12px; color: var(--text-muted); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+    input, select { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #DCDCE0; font-size: 15px; margin-bottom: 12px; background: var(--bg); }
+    .btn { width: 100%; padding: 15px; border: none; border-radius: 14px; background: var(--yellow); color: var(--black); font-size: 16px; font-weight: 700; cursor: pointer; }
+    .btn:active { background: var(--yellow-dark); }
+    .tab-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--white); display: flex; border-top: 1px solid #E5E5EA; padding: 8px 0; z-index: 100; }
+    .tab { flex: 1; text-align: center; font-size: 12px; color: var(--text-muted); cursor: pointer; padding: 4px; }
+    .tab.active { color: var(--black); font-weight: 700; }
+    .tab-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .badge { background: #D4F5E2; color: #166534; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="route-box">
+      <span id="from-city">Баткен</span>
+      <button class="swap-btn" onclick="swapCities()">⇄</button>
+      <span id="to-city">Бишкек</span>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 1: ПАССАЖИР -->
+  <div id="screen-passenger" class="screen active container">
+    <div class="card">
+      <div class="card-title">
+        <span>Выбор места в машине</span>
+        <span class="badge">Баткен ⇄ Бишкек</span>
+      </div>
+      <div class="car-cabin">
+        <div class="seat-row">
+          <div class="seat driver">Водитель</div>
+          <div class="seat free" onclick="selectSeat(this, 'Место №1 (Переднее)', 2500)">№1<br>2500 с</div>
+        </div>
+        <div class="seat-row">
+          <div class="seat free" onclick="selectSeat(this, 'Место №2 (Средний ряд)', 2200)">№2<br>2200 с</div>
+          <div class="seat free" onclick="selectSeat(this, 'Место №3 (Средний ряд)', 2200)">№3<br>2200 с</div>
+        </div>
+        <div class="seat-row">
+          <div class="seat free" onclick="selectSeat(this, 'Место №4 (Задний ряд)', 2000)">№4<br>2000 с</div>
+          <div class="seat free" onclick="selectSeat(this, 'Место №5 (Задний ряд)', 2000)">№5<br>2000 с</div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="dot" style="background:#86EFAC"></i>Свободно</span>
+        <span><i class="dot" style="background:#FFCC00"></i>Выбрано</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Данные для бронирования</div>
+      <input type="text" id="pass-name" placeholder="Ваше имя (например, Азамат)">
+      <input type="tel" id="pass-phone" placeholder="Ваш телефон (+996 700 ...)">
+      <input type="text" id="pass-address" placeholder="Откуда забрать? (село / ориентир)">
+      <button class="btn" id="btn-pass" onclick="submitPassenger()">Забронировать место</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 2: АМАНАТ -->
+  <div id="screen-amanat" class="screen container">
+    <div class="card">
+      <div class="card-title">Отправить Аманат (Посылку)</div>
+      <select id="amanat-size">
+        <option value="Документы (300 сом)">Документы / Конверт — 300 сом</option>
+        <option value="Сумка / Коробка (600 сом)">Сумка / Коробка до 10 кг — 600 сом</option>
+        <option value="Крупный груз (1000 сом)">Крупный груз / Мешок — 1000 сом</option>
+      </select>
+      <input type="text" id="amanat-desc" placeholder="Что передаете? (сухофрукты, вещи...)">
+      <input type="tel" id="amanat-sender" placeholder="Ваш телефон (+996 ...)">
+      <input type="tel" id="amanat-receiver" placeholder="Телефон получателя в точке прибытия">
+      <button class="btn" id="btn-amanat" onclick="submitAmanat()">Отправить заявку на Аманат</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 3: ВОДИТЕЛЬ -->
+  <div id="screen-driver" class="screen container">
+    <div class="card" style="border: 2px solid var(--green);">
+      <div class="card-title">
+        <span>Подключение водителей</span>
+        <span class="badge">100 сом/мес</span>
+      </div>
+      <p style="font-size: 14px; color: var(--text-muted); line-height: 1.4;">
+        Чтобы получать заявки от пассажиров и заказы на Аманат в закрытой группе водителей, оставьте заявку ниже. <b>Первый месяц — бесплатно!</b>
+      </p>
+      <input type="text" id="drv-name" placeholder="Ваше имя и марка авто (например, Улан, Stepwgn)">
+      <input type="tel" id="drv-phone" placeholder="Ваш номер WhatsApp / Telegram">
+      <button class="btn" id="btn-drv" onclick="submitDriver()">Подключиться как водитель</button>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchTab('passenger', this)">
+      <span class="tab-icon">🚘</span>Пассажир
+    </div>
+    <div class="tab" onclick="switchTab('amanat', this)">
+      <span class="tab-icon">📦</span>Аманат
+    </div>
+    <div class="tab" onclick="switchTab('driver', this)">
+      <span class="tab-icon">🚕</span>Водитель
+    </div>
+  </div>
+
+  <script>
+    const BOT_TOKEN = "9205711716:AAFmSrQ49LFr3whClCfFDveELsCJziM2XOI";
+    const CHAT_ID = "9222708311";
+
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    let selectedSeat = null;
+    let selectedPrice = 0;
+
+    function swapCities() {
+      const from = document.getElementById('from-city');
+      const to = document.getElementById('to-city');
+      const temp = from.innerText;
+      from.innerText = to.innerText;
+      to.innerText = temp;
+    }
+
+    function selectSeat(el, seatName, price) {
+      document.querySelectorAll('.seat.selected').forEach(s => s.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedSeat = seatName;
+      selectedPrice = price;
+    }
+
+    function switchTab(tabName, el) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('screen-' + tabName).classList.add('active');
+      el.classList.add('active');
+    }
+
+    async function sendToTelegram(text, btnId) {
+      const btn = document.getElementById(btnId);
+      const oldText = btn.innerText;
+      btn.innerText = "Отправка...";
+      btn.disabled = true;
+
+      try {
+        const response = await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: CHAT_ID, text: text, parse_mode: 'HTML' })
+        });
+        if (response.ok) {
+          alert("✅ Заявка успешно отправлена! Водитель скоро свяжется с вами.");
+        } else {
+          alert("❌ Ошибка: сначала зайдите в бота @batken_bishkek_kg_bot и нажмите Старт.");
+        }
+      } catch (e) {
+        alert("❌ Нет соединения с интернетом.");
+      } finally {
+        btn.innerText = oldText;
+        btn.disabled = false;
+      }
+    }
+
+    function submitPassenger() {
+      const name = document.getElementById('pass-name').value;
+      const phone = document.getElementById('pass-phone').value;
+      const address = document.getElementById('pass-address').value;
+      const route = document.getElementById('from-city').innerText + ' → ' + document.getElementById('to-city').innerText;
+
+      if (!selectedSeat) return alert('Выберите свободное место на схеме!');
+      if (!name || !phone) return alert('Введите имя и телефон!');
+
+      const msg = `🚘 <b>НОВЫЙ ПАССАЖИР</b>\n\n📍 Маршрут: <b>${route}</b>\n💺 Место: ${selectedSeat} (${selectedPrice} сом)\n👤 Имя: ${name}\n📞 Телефон: ${phone}\n🏠 Откуда забрать: ${address || 'Не указано'}`;
+      sendToTelegram(msg, 'btn-pass');
+    }
+
+    function submitAmanat() {
+      const size = document.getElementById('amanat-size').value;
+      const desc = document.getElementById('amanat-desc').value;
+      const sender = document.getElementById('amanat-sender').value;
+      const receiver = document.getElementById('amanat-receiver').value;
+      const route = document.getElementById('from-city').innerText + ' → ' + document.getElementById('to-city').innerText;
+
+      if (!sender || !receiver) return alert('Укажите оба номера телефона!');
+
+      const msg = `📦 <b>НОВЫЙ АМАНАТ (ПОСЫЛКА)</b>\n\n📍 Маршрут: <b>${route}</b>\n📏 Размер: ${size}\n📝 Описание: ${desc || 'Не указано'}\n📞 Отправитель: ${sender}\n📞 Получатель: ${receiver}`;
+      sendToTelegram(msg, 'btn-amanat');
+    }
+
+    function submitDriver() {
+      const name = document.getElementById('drv-name').value;
+      const phone = document.getElementById('drv-phone').value;
+      if (!name || !phone) return alert('Введите имя, авто и телефон!');
+
+      const msg = `🚕 <b>ЗАЯВКА ОТ ВОДИТЕЛЯ</b>\n\n👤 Водитель и авто: ${name}\n📞 Телефон: ${phone}\n💳 Тариф: 100 сом/мес (1-й месяц бесплатно)`;
+      sendToTelegram(msg, 'btn-drv');
+    }
+  </script>
+</body>
+</html>
